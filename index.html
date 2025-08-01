@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universal Link Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+        }
+
+        .download-form {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            color: white;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .url-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .filename-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+
+        .filename-input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .download-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #ee5a24, #ff6b6b);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .download-btn:hover::before {
+            left: 0;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+        }
+
+        .download-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .quick-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .quick-link-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .quick-link-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .quick-link-title {
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-link-desc {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-link-url {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px;
+            border-radius: 5px;
+            color: #4ecdc4;
+            font-size: 0.8rem;
+            word-break: break-all;
+            margin-bottom: 1rem;
+        }
+
+        .try-btn {
+            background: linear-gradient(45deg, #10ac84, #00d2d3);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .try-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(16, 172, 132, 0.4);
+        }
+
+        .status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-align: center;
+            display: none;
+        }
+
+        .status.success {
+            background: rgba(46, 213, 115, 0.2);
+            color: #2ed573;
+            border: 1px solid rgba(46, 213, 115, 0.3);
+        }
+
+        .status.error {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+
+        .status.loading {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+
+        .download-history {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .history-title {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .history-filename {
+            color: white;
+            font-weight: 600;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .history-url {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            font-family: monospace;
+            flex: 2;
+            min-width: 200px;
+            word-break: break-all;
+        }
+
+        .history-time {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .tips {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .tips-title {
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .tips-list {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+        }
+
+        .tips-list li {
+            margin-bottom: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 2rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .quick-links {
+                grid-template-columns: 1fr;
+            }
+
+            .history-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌐 Universal Link Downloader</h1>
+        <p class="subtitle">Download any file from the internet - videos, images, audio, documents, and more!</p>
+        
+        <div class="download-form">
+            <div class="input-group">
+                <label for="fileUrl">🔗 File URL:</label>
+                <input type="url" id="fileUrl" class="url-input" placeholder="https://example.com/file.mp4" />
+            </div>
+            
+            <div class="input-group">
+                <label for="customFilename">📝 Custom Filename (optional):</label>
+                <input type="text" id="customFilename" class="filename-input" placeholder="my-downloaded-file" />
+            </div>
+            
+            <button class="download-btn" onclick="downloadFromUrl()">
+                📥 Download File
+            </button>
+            
+            <div class="status" id="status"></div>
+        </div>
+
+        <div class="quick-links">
+            <div class="quick-link-card">
+                <div class="quick-link-title">🎬 Sample Video</div>
+                <div class="quick-link-desc">Try downloading a sample MP4 video file</div>
+                <div class="quick-link-url">https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4</div>
+                <button class="try-btn" onclick="tryQuickLink('https://sample-videos.com/zip/10/mp4/SampleVideo_1280x720_1mb.mp4', 'sample-video.mp4')">Try This</button>
+            </div>
+
+            <div class="quick-link-card">
+                <div class="quick-link-title">🖼️ Sample Image</div>
+                <div class="quick-link-desc">Download a high-quality sample image</div>
+                <div class="quick-link-url">https://picsum.photos/1920/1080</div>
+                <button class="try-btn" onclick="tryQuickLink('https://picsum.photos/1920/1080', 'sample-image.jpg')">Try This</button>
+            </div>
+
+            <div class="quick-link-card">
+                <div class="quick-link-title">🎵 Sample Audio</div>
+                <div class="quick-link-desc">Try downloading an audio file</div>
+                <div class="quick-link-url">https://www.soundjay.com/misc/sounds/bell-ringing-05.wav</div>
+                <button class="try-btn" onclick="tryQuickLink('https://www.soundjay.com/misc/sounds/bell-ringing-05.wav', 'sample-audio.wav')">Try This</button>
+            </div>
+
+            <div class="quick-link-card">
+                <div class="quick-link-title">📄 Sample PDF</div>
+                <div class="quick-link-desc">Download a sample PDF document</div>
+                <div class="quick-link-url">https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf</div>
+                <button class="try-btn" onclick="tryQuickLink('https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf', 'sample-document.pdf')">Try This</button>
+            </div>
+        </div>
+
+        <div class="download-history">
+            <h2 class="history-title">📋 Download History</h2>
+            <div class="history-list" id="historyList">
+                <div style="text-align: center; color: rgba(255, 255, 255, 0.6); padding: 2rem;">
+                    No downloads yet. Start downloading files to see your history here!
+                </div>
+            </div>
+        </div>
+
+        <div class="tips">
+            <h3 class="tips-title">💡 Tips & Supported Formats</h3>
+            <ul class="tips-list">
+                <li><strong>Videos:</strong> MP4, AVI, MOV, WMV, FLV, MKV, WebM</li>
+                <li><strong>Images:</strong> JPG, PNG, GIF, WebP, SVG, BMP, TIFF</li>
+                <li><strong>Audio:</strong> MP3, WAV, OGG, AAC, FLAC, M4A</li>
+                <li><strong>Documents:</strong> PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX</li>
+                <li><strong>Archives:</strong> ZIP, RAR, 7Z, TAR, GZ</li>
+                <li><strong>Code:</strong> HTML, CSS, JS, JSON, XML, TXT</li>
+                <li>Make sure the URL is publicly accessible (no login required)</li>
+                <li>Some websites may block direct downloads due to CORS policy</li>
+                <li>For best results, use direct file links</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        let downloadHistory = JSON.parse(localStorage.getItem('downloadHistory') || '[]');
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            if (type !== 'loading') {
+                setTimeout(() => {
+                    status.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        function getFileExtension(url) {
+            try {
+                const urlObj = new URL(url);
+                const pathname = urlObj.pathname;
+                const lastDot = pathname.lastIndexOf('.');
+                return lastDot !== -1 ? pathname.substring(lastDot) : '';
+            } catch {
+                return '';
+            }
+        }
+
+        function getFilenameFromUrl(url) {
+            try {
+                const urlObj = new URL(url);
+                const pathname = urlObj.pathname;
+                const filename = pathname.split('/').pop();
+                return filename || 'downloaded-file';
+            } catch {
+                return 'downloaded-file';
+            }
+        }
+
+        async function downloadFromUrl() {
+            const url = document.getElementById('fileUrl').value.trim();
+            const customFilename = document.getElementById('customFilename').value.trim();
+            
+            if (!url) {
+                showStatus('Please enter a valid URL', 'error');
+                return;
+            }
+
+            if (!isValidUrl(url)) {
+                showStatus('Please enter a valid URL format', 'error');
+                return;
+            }
+
+            const btn = document.querySelector('.download-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Downloading...';
+            
+            showStatus('Starting download...', 'loading');
+
+            try {
+                // Method 1: Try direct download with fetch
+                const response = await fetch(url, {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const blob = await response.blob();
+                
+                // Determine filename
+                let filename = customFilename;
+                if (!filename) {
+                    // Try to get filename from Content-Disposition header
+                    const contentDisposition = response.headers.get('content-disposition');
+                    if (contentDisposition) {
+                        const filenameMatch = contentDisposition.match(/filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/);
+                        if (filenameMatch && filenameMatch[1]) {
+                            filename = filenameMatch[1].replace(/['"]/g, '');
+                        }
+                    }
+                    
+                    if (!filename) {
+                        filename = getFilenameFromUrl(url);
+                        const extension = getFileExtension(url);
+                        if (extension && !filename.includes('.')) {
+                            filename += extension;
+                        }
+                    }
+                }
+
+                // Create download link
+                const downloadUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = downloadUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(downloadUrl);
+
+                // Add to history
+                addToHistory(filename, url);
+                showStatus(`✅ Successfully downloaded: ${filename}`, 'success');
+
+            } catch (error) {
+                console.error('Fetch failed, trying alternative method:', error);
+                
+                // Method 2: Try direct link approach (for public files)
+                try {
+                    let filename = customFilename || getFilenameFromUrl(url);
+                    const extension = getFileExtension(url);
+                    if (extension && !filename.includes('.')) {
+                        filename += extension;
+                    }
+
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    a.target = '_blank';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+
+                    // Add to history (we assume it worked)
+                    addToHistory(filename, url);
+                    showStatus(`✅ Download initiated: ${filename}`, 'success');
+
+                } catch (altError) {
+                    console.error('Alternative method failed:', altError);
+                    showStatus('❌ Download failed. The URL might not be accessible or CORS-protected.', 'error');
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '📥 Download File';
+            }
+        }
+
+        function isValidUrl(string) {
+            try {
+                new URL(string);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function tryQuickLink(url, filename) {
+            document.getElementById('fileUrl').value = url;
+            document.getElementById('customFilename').value = filename;
+            downloadFromUrl();
+        }
+
+        function addToHistory(filename, url) {
+            const historyItem = {
+                filename,
+                url,
+                timestamp: new Date().toLocaleString()
+            };
+            
+            downloadHistory.unshift(historyItem);
+            downloadHistory = downloadHistory.slice(0, 50); // Keep only last 50 downloads
+            
+            localStorage.setItem('downloadHistory', JSON.stringify(downloadHistory));
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const historyList = document.getElementById('historyList');
+            
+            if (downloadHistory.length === 0) {
+                historyList.innerHTML = `
+                    <div style="text-align: center; color: rgba(255, 255, 255, 0.6); padding: 2rem;">
+                        No downloads yet. Start downloading files to see your history here!
+                    </div>
+                `;
+                return;
+            }
+
+            historyList.innerHTML = downloadHistory.map(item => `
+                <div class="history-item">
+                    <div class="history-filename">${item.filename}</div>
+                    <div class="history-url">${item.url}</div>
+                    <div class="history-time">${item.timestamp}</div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize history display
+        updateHistoryDisplay();
+
+        // Handle Enter key in URL input
+        document.getElementById('fileUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                downloadFromUrl();
+            }
+        });
+
+        // Auto-detect file extension for custom filename
+        document.getElementById('fileUrl').addEventListener('input', function(e) {
+            const url = e.target.value.trim();
+            const customFilenameInput = document.getElementById('customFilename');
+            
+            if (url && !customFilenameInput.value) {
+                const suggestedName = getFilenameFromUrl(url);
+                customFilenameInput.placeholder = `e.g., ${suggestedName}`;
+            }
+        });
+    </script>
+</body>
+</html>
